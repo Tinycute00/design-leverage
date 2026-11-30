@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clearline — Same-Day Triage &amp; Schedule Desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to triage workspace</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12h4l3-7 4 14 3-7h4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Clearline</h1>
+        <span class="brand-subtitle">Same-Day Triage Desk</span>
+      </div>
+    </div>
+
+    <div class="metrics-strip" id="metrics-strip" role="region" aria-label="Live clinic operational metrics"></div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btn-open-sms" class="btn btn-secondary btn-sms">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span id="btn-sms-label">Delay SMS</span>
+      </button>
+
+      <button type="button" id="btn-theme-toggle" class="btn btn-ghost btn-icon" aria-label="Switch to dark theme" title="Toggle theme">
+        <svg id="icon-theme-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="icon-theme-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+
+      <button type="button" id="btn-reset-seed" class="btn btn-ghost" title="Reset all data to initial shift state">
+        Reset Shift
+      </button>
+    </div>
+  </header>
+
+  <div id="global-receipt-bar" class="receipt-banner" role="status" aria-live="polite" hidden>
+    <div class="receipt-content">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <span id="global-receipt-text"></span>
+    </div>
+    <div class="receipt-actions">
+      <button type="button" id="btn-global-undo" class="btn btn-ghost btn-sm" hidden>Undo</button>
+      <button type="button" id="btn-dismiss-receipt" class="btn btn-ghost btn-sm" aria-label="Dismiss notice">Dismiss</button>
+    </div>
+  </div>
+
+  <nav class="mobile-tabs" id="mobile-tabs" aria-label="Workspace sections">
+    <button type="button" class="mobile-tab is-active" data-mobile-pane="queue" aria-pressed="true">
+      Queue <span class="tab-count" id="mobile-queue-count">12</span>
+    </button>
+    <button type="button" class="mobile-tab" data-mobile-pane="workbench" aria-pressed="false">
+      Patient
+    </button>
+    <button type="button" class="mobile-tab" data-mobile-pane="floor" aria-pressed="false">
+      Rooms &amp; Log
+    </button>
+  </nav>
+
+  <main id="main-workspace" class="workspace" data-active-pane="queue">
+    <section class="pane pane-queue" aria-label="Incoming patient queue">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <h2 class="pane-heading">Patient Queue</h2>
+          <span class="queue-counter" id="queue-counter">12 of 12</span>
+        </div>
+
+        <div class="search-row">
+          <label class="sr-only" for="queue-search">Search patients by name or ID</label>
+          <div class="search-field">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="queue-search" class="input search-input" placeholder="Search name or PT-ID..." autocomplete="off">
+          </div>
+          <button type="button" id="btn-filter-delayed" class="btn btn-chip" aria-pressed="false">
+            Delayed &gt;20m
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group" role="group" aria-label="Filter by visit status">
+            <button type="button" class="filter-pill is-active" data-status-filter="All" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-status-filter="Waiting" aria-pressed="false">Waiting</button>
+            <button type="button" class="filter-pill" data-status-filter="In Room" aria-pressed="false">In Room</button>
+            <button type="button" class="filter-pill" data-status-filter="Ready for Checkout" aria-pressed="false">Checkout</button>
+            <button type="button" class="filter-pill" data-status-filter="Cancelled" aria-pressed="false">Cancelled</button>
+          </div>
+
+          <div class="acuity-select-wrap">
+            <label class="sr-only" for="acuity-filter">Filter by acuity</label>
+            <select id="acuity-filter" class="select select-compact" aria-label="Filter by acuity">
+              <option value="All">All Acuities</option>
+              <option value="Urgent">Urgent</option>
+              <option value="Standard">Standard</option>
+              <option value="Follow-up">Follow-up</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="queue-list" class="queue-list" role="listbox" aria-label="Patients" tabindex="0"></div>
+    </section>
+
+    <section class="pane pane-workbench" id="pane-workbench" aria-label="Selected patient clinical snapshot and triage actions">
+      <div id="workbench-content" class="workbench-content"></div>
+    </section>
+
+    <aside class="pane pane-floor" aria-label="Exam rooms, clinician capacity, and activity log">
+      <section class="floor-section" aria-labelledby="heading-rooms">
+        <div class="section-header">
+          <h2 class="pane-heading" id="heading-rooms">Exam Rooms</h2>
+          <span class="section-meta" id="rooms-meta">2 of 5 available</span>
+        </div>
+        <div id="rooms-list" class="rooms-list"></div>
+      </section>
+
+      <section class="floor-section" aria-labelledby="heading-clinicians">
+        <div class="section-header">
+          <h2 class="pane-heading" id="heading-clinicians">Clinicians</h2>
+          <span class="section-meta" id="clinicians-meta">Same-day capacity</span>
+        </div>
+        <div id="clinicians-list" class="clinicians-list"></div>
+      </section>
+
+      <section class="floor-section floor-section-log" aria-labelledby="heading-log">
+        <div class="section-header">
+          <h2 class="pane-heading" id="heading-log">SMS &amp; Shift Log</h2>
+          <span class="section-meta" id="log-meta">0 dispatches</span>
+        </div>
+        <div id="activity-log" class="activity-log" aria-live="polite"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="sms-modal-backdrop" class="modal-backdrop" hidden>
+    <div id="sms-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sms-modal-title" aria-describedby="sms-modal-desc">
+      <div class="modal-header">
+        <div>
+          <h2 id="sms-modal-title" class="modal-title">Batch Delay Advisory SMS</h2>
+          <p id="sms-modal-desc" class="modal-subtitle">Notify waiting patients whose wait exceeds the selected threshold.</p>
+        </div>
+        <button type="button" id="btn-close-sms-modal" class="btn btn-ghost btn-icon" aria-label="Close Batch Delay SMS dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <span class="field-label">Wait-time threshold (Waiting patients only)</span>
+          <div class="segmented-control" role="group" aria-label="Delay threshold">
+            <button type="button" class="seg-btn" data-sms-threshold="15" aria-pressed="false">&gt; 15 min</button>
+            <button type="button" class="seg-btn is-active" data-sms-threshold="20" aria-pressed="true">&gt; 20 min</button>
+            <button type="button" class="seg-btn" data-sms-threshold="30" aria-pressed="false">&gt; 30 min</button>
+          </div>
+        </div>
+
+        <div class="scope-box" id="sms-scope-box"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="sms-message-input">SMS message body</label>
+          <textarea id="sms-message-input" class="textarea" rows="3"></textarea>
+        </div>
+
+        <div class="consequence-notice" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span id="sms-consequence-text">External SMS messages cannot be unsent once dispatched.</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-sms" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="btn-confirm-sms" class="btn btn-primary">Send Delay SMS</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

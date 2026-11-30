@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-11-29T23:52:53.734Z",
+  "rng_byte": 164,
+  "mapping": {
+    "Prototype X": "arm-a",
+    "Prototype Y": "arm-b"
+  },
+  "arm_definitions": {
+    "arm-a": "Control (PROMPT.md + native frontend skill only; zero design-leverage exposure)",
+    "arm-b": "Treatment (PROMPT.md + native frontend skill + design-leverage SKILL.md + 3 reference files)"
+  }
+}
